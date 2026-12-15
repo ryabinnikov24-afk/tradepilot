@@ -180,6 +180,11 @@ export function calculateRisk(
     maxContracts == null
       ? riskBasedContracts
       : Math.min(riskBasedContracts, maxContracts)
+  if (!Number.isSafeInteger(contracts)) {
+    return reject(
+      'Calculated contract quantity exceeds the safe integer limit.',
+    )
+  }
 
   if (contracts < 1) {
     return reject('Available risk budget is insufficient for one contract.')

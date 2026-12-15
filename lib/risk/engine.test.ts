@@ -1127,7 +1127,7 @@ it('calculates position size when maximum contracts is unlimited', () => {
       'Risk per contract must be greater than zero.',
     )
   })
-  it('rejects a calculation when the available risk budget is not finite', () => {
+ it('rejects a calculation when the contract quantity exceeds the safe integer limit', () => {
     const result = calculateRisk({
       accountId: 'test-account',
       accountType: 'personal',
@@ -1155,8 +1155,12 @@ it('calculates position size when maximum contracts is unlimited', () => {
       dailyLossUsed: 0,
     })
 
-    assert.equal(result.isValid, true)
-    assert.equal(Number.isFinite(result.totalRisk), true)
+        assert.equal(result.isValid, false)
+    assert.equal(result.contracts, 0)
+    assert.equal(
+      result.rejectionReason,
+      'Calculated contract quantity exceeds the safe integer limit.',
+    )
   })
   it('rejects prices when tick calculations overflow', () => {
     const result = calculateRisk({
