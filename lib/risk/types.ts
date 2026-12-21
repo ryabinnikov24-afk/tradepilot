@@ -3,6 +3,8 @@ export type AccountType = 'personal' | 'funded' | 'evaluation'
 
 export type TradeDirection = 'long' | 'short'
 
+export type DrawdownType = 'intraday' | 'end_of_day' | 'static'
+
 export interface InstrumentSpec {
   id: string
   symbol: string
@@ -25,10 +27,33 @@ export interface AccountRiskSettings {
 
 export interface AccountEconomicExposure {
   payoutProfitTarget: number | null
-  liquidationBalance: number
+  payoutEligibilityBalance: number | null
+  liquidationBalance: number | null
+  personalCapitalFloor: number | null
   evaluationFeesPaid: number
   evaluationFeesRecovered: number
+  drawdownType: DrawdownType | null
+  initialDrawdownAllowance: number | null
+  trailingDrawdownAmount: number | null
+  highWaterMark: number | null
+  drawdownLockTrigger: number | null
+  lockedLiquidationBalance: number | null
+  drawdownThresholdLocked: boolean
 }
+
+export interface AccountEquity {
+  currentBalance: number
+  currentEquity: number | null
+}
+
+export interface AccountInstrumentOperatingSettings {
+  accountId: string
+  instrumentId: string
+  initialMargin: number | null
+  maintenanceMargin: number | null
+  intendedMaxContracts: number | null
+}
+
 export interface RiskCalculationInput {
   accountId: string
   accountType: AccountType
