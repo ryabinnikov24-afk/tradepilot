@@ -56,9 +56,72 @@ function undeterminedResult(
   }
 }
 
+const FUNDED_OPERATIONAL_STATUS_REASON =
+  'Funded-account operational viability assessment is not implemented.'
+
+function calculateFundedExposure(
+  input: EconomicExposureInput,
+): EconomicExposureResult {
+  const { currentEquity } = input.equity
+  const { liquidationBalance, payoutEligibilityBalance } =
+    input.economicExposure
+
+  const hasValidCurrentEquity =
+    currentEquity !== null && Number.isFinite(currentEquity)
+
+  const hasValidLiquidationBalance =
+    liquidationBalance !== null &&
+    Number.isFinite(liquidationBalance) &&
+    liquidationBalance >= 0
+
+  const hasValidPayoutEligibilityBalance =
+    payoutEligibilityBalance !== null &&
+    Number.isFinite(payoutEligibilityBalance)
+
+  const reasons: string[] = []
+
+  if (!hasValidCurrentEquity) {
+    reasons.push('Current equity is required and must be finite.')
+  }
+
+  if (!hasValidLiquidationBalance) {
+    reasons.push(
+      'Broker liquidation threshold must be a valid, non-negative amount.',
+    )
+  }
+
+  const economicExposure =
+    hasValidCurrentEquity && hasValidLiquidationBalance
+      ? Math.max(0, currentEquity - liquidationBalance)
+      : null
+
+  const payoutRemaining =
+    hasValidCurrentEquity && hasValidPayoutEligibilityBalance
+      ? Math.max(0, payoutEligibilityBalance - currentEquity)
+      : null
+
+  reasons.push(FUNDED_OPERATIONAL_STATUS_REASON)
+
+  return {
+    accountType: 'funded',
+    economicExposure,
+    remainingDrawdownBuffer: economicExposure,
+    brokerLiquidationBuffer: null,
+    aggregateInitialMargin: null,
+    aggregateMaintenanceMargin: null,
+    payoutRemaining,
+    operationalStatus: 'undetermined',
+    reasons,
+  }
+}
+
 export function calculateEconomicExposure(
   input: EconomicExposureInput,
 ): EconomicExposureResult {
+  if (input.accountType === 'funded') {
+    return calculateFundedExposure(input)
+  }
+
   if (input.accountType !== 'personal') {
     return undeterminedResult(input.accountType, [
       `${input.accountType} account calculations are not implemented yet.`,
